@@ -1,10 +1,10 @@
-﻿@{
+﻿@model IEnumerable<thuchanh1.Models.Student>
+@using thuchanh1.Models
+
+@{
     ViewData["Title"] = "Student List";
     Layout = "~/Views/Shared/MyLayout.cshtml";
 }
-
-@model IEnumerable<thuchanh1.Models.Student>
-@using thuchanh1.Models
 
 <a asp-action="Create" class="btn btn-primary">Create Student</a>
 

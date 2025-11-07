@@ -1,0 +1,24 @@
+﻿@model IEnumerable<thuchanh1.Models.MenuItem>
+
+<div id="layoutSidenav_nav">
+    <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+        <div class="sb-sidenav-menu">
+            <div class="nav">
+                <div class="sb-sidenav-menu-heading">CORE</div>
+                <a class="nav-link" href="/">Dashboard</a>
+
+                <div class="sb-sidenav-menu-heading">ADDONS</div>
+                @foreach (var item in Model)
+                {
+                    if (item.Name != "Dashboard")
+                    {
+                        <a class="nav-link" href="@item.Link">@item.Name</a>
+                    }
+                }
+            </div>
+        </div>
+        <div class="sb-sidenav-footer">
+            <div class="small">© @DateTime.Now.Year - Management</div>
+        </div>
+    </nav>
+</div>
