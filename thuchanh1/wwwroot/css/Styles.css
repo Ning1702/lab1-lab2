@@ -1,0 +1,63 @@
+﻿html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.sb-nav-fixed {
+    min-height: 100vh;
+    background: #f8f9fa;
+}
+
+#layoutSidenav {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+}
+
+#layoutSidenav_nav {
+    background: #343a40;
+    color: #ccc;
+}
+
+    #layoutSidenav_nav a {
+        color: #ccc;
+        display: block;
+        padding: 8px 12px;
+        text-decoration: none;
+    }
+
+        #layoutSidenav_nav a:hover {
+            color: #fff;
+            background: #3e444a;
+        }
+
+#layoutSidenav_content main {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px;
+}
+
+footer {
+    background: #f8f9fa;
+    color: #6c757d;
+}
+
+.table td, .table th {
+    vertical-align: middle !important;
+}

@@ -1,0 +1,61 @@
+﻿@{
+    ViewData["Title"] = "Student List";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+@model IEnumerable<thuchanh1.Models.Student>
+@using thuchanh1.Models
+
+<a asp-action="Create" class="btn btn-primary">Create Student</a>
+
+<table class="table table-striped mt-2">
+    <thead>
+        <tr>
+            <th>Ảnh</th>
+            <th>Mã</th>
+            <th>Họ tên</th>
+            <th>Ngày sinh</th>
+            <th>Ngành</th>
+            <th>Giới tính</th>
+            <th>Hệ ĐT</th>
+            <th>Địa chỉ</th>
+            <th>Email</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>
+                    @{
+                        var avatar = string.IsNullOrEmpty(s.AvatarPath)
+                        ? "/images/students/anh-avatar-mac-dinh.webp"
+                        : s.AvatarPath;
+                    }
+                    <img src="@avatar" width="60" height="60" style="object-fit:cover" class="rounded-circle" />
+                </td>
+
+                <td>@s.Id</td>
+                <td>@s.Name</td>
+                <td>@s.DateOfBirth</td>
+                <td>
+                    @{
+                        var str = s.Branch switch
+                        {
+                            Branch.IT => "CNTT",
+                            Branch.BE => "Kinh tế",
+                            Branch.CE => "Công trình",
+                            Branch.EE => "Điện - Điện tử",
+                            _ => ""
+                        };
+                    }
+                    @str
+                </td>
+                <td>@(s.Gender == Gender.Male ? "Nam" : "Nữ")</td>
+                <td>@(s.IsRegular ? "Chính quy" : "Phi chính quy")</td>
+                <td>@s.Address</td>
+                <td>@s.Email</td>
+            </tr>
+        }
+    </tbody>
+</table>

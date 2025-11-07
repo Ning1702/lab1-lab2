@@ -1,0 +1,49 @@
+﻿@* Views/Shared/MyLayout.cshtml *@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Management System</title>
+    <link href="~/css/styles.css" rel="stylesheet" />
+</head>
+<body class="sb-nav-fixed">
+
+    <nav class="navbar navbar-expand navbar-dark bg-dark px-3">
+        <button id="sidebarToggle" class="btn btn-outline-light me-2">☰</button>
+        <a class="navbar-brand" href="/">Management</a>
+        <form class="ms-auto">
+            <input class="form-control" type="text" placeholder="Search..." />
+        </form>
+    </nav>
+
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark p-3">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <a class="nav-link" href="/">Dashboard</a>
+                        <div class="sb-sidenav-menu-heading mt-2">Addons</div>
+                        <a class="nav-link" href="/Branches/List">Branches</a>
+                        <a class="nav-link" href="/Student/Index">Students</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <div id="layoutSidenav_content">
+            <main class="container-fluid px-4">
+                @RenderBody()
+            </main>
+            <footer class="py-4 bg-light mt-auto">
+                <div class="container-fluid px-4">
+                    <div class="text-muted">© @DateTime.Now.Year - Management</div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/js/scripts.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
