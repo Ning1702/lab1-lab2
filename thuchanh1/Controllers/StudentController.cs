@@ -1,94 +1,126 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
 using thuchanh1.Models;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.IO;
-using System.Threading.Tasks;
 
 namespace thuchanh1.Controllers
 {
     public class StudentController : Controller
     {
-        private static List<Student> listStudents = new();
-        private readonly IWebHostEnvironment _env;
-        private readonly IConfiguration _config;
+        private static List<Student> listStudents = new List<Student>();
 
-        public StudentController(IWebHostEnvironment env, IConfiguration config)
+        public StudentController()
         {
-            _env = env;
-            _config = config;
-
-            if (!listStudents.Any())
+            if (listStudents.Count == 0)
             {
-                var defaultAvatar = "/images/students/anh-avatar-mac-dinh.webp";
-                listStudents = new List<Student>
+                listStudents = new List<Student>()
                 {
-                    new Student{ Id=101, Name="Hải Nam", Branch=Branch.IT, Gender=Gender.Male, IsRegular=true,  Address="A1-2018", Email="nam@g.com",  DateOfBirth=DateTime.MinValue, AvatarPath=defaultAvatar },
-                    new Student{ Id=102, Name="Minh Tú", Branch=Branch.BE, Gender=Gender.Female, IsRegular=true, Address="A1-2019", Email="tu@g.com",   DateOfBirth=DateTime.MinValue, AvatarPath=defaultAvatar },
-                    new Student{ Id=103, Name="Hoàng Phong", Branch=Branch.CE, Gender=Gender.Male, IsRegular=false, Address="A1-2020", Email="phong@g.com", DateOfBirth=DateTime.MinValue, AvatarPath=defaultAvatar },
-                    new Student{ Id=104, Name="Xuân Mai", Branch=Branch.EE, Gender=Gender.Female, IsRegular=false, Address="A1-2021", Email="mai@g.com",   DateOfBirth=DateTime.MinValue, AvatarPath=defaultAvatar }
+                    new Student()
+                    {
+                        Id = 101,
+                        Name = "Hải Nam",
+                        Email = "nam@gmail.com",
+                        Password = "12345678!",
+                        Branch = Branch.IT,
+                        Gender = Gender.Male,
+                        IsRegular = true,
+                        Address = "A1-2018",
+                        DateOfBirth = new DateTime(2000,1,1),
+                        Score = 8.5
+                    },
+                    new Student()
+                    {
+                        Id = 102,
+                        Name = "Minh Tú",
+                        Email = "tu@gmail.com",
+                        Password = "abc@12345",
+                        Branch = Branch.BE,
+                        Gender = Gender.Female,
+                        IsRegular = true,
+                        Address = "A1-2019",
+                        DateOfBirth = new DateTime(2001,1,1),
+                        Score = 7.0
+                    },
+                    new Student()
+                    {
+                        Id = 103,
+                        Name = "Hoàng Phong",
+                        Email = "phong@gmail.com",
+                        Password = "aa@12345",
+                        Branch = Branch.CE,
+                        Gender = Gender.Male,
+                        IsRegular = false,
+                        Address = "A1-2020",
+                        DateOfBirth = new DateTime(1999,1,1),
+                        Score = 6.8
+                    },
+                    new Student()
+                    {
+                        Id = 104,
+                        Name = "Xuân Mai",
+                        Email = "mai@gmail.com",
+                        Password = "bb@12345",
+                        Branch = Branch.EE,
+                        Gender = Gender.Female,
+                        IsRegular = false,
+                        Address = "A1-2021",
+                        DateOfBirth = new DateTime(1998,1,1),
+                        Score = 9.2
+                    }
                 };
             }
         }
 
-        public IActionResult Index() => View(listStudents);
+        public IActionResult Index()
+        {
+            return View(listStudents);
+        }
 
-        [HttpGet]
         public IActionResult Create()
         {
-            ViewBag.AllGenders = Enum.GetValues(typeof(Gender)).Cast<Gender>().ToList();
-            ViewBag.AllBranches = new List<SelectListItem>
+            ViewBag.AllGenders = new List<SelectListItem>()
             {
-                new SelectListItem{ Text="IT", Value="1"},
-                new SelectListItem{ Text="BE", Value="2"},
-                new SelectListItem{ Text="CE", Value="3"},
-                new SelectListItem{ Text="EE", Value="4"},
+                new SelectListItem {Text="Male", Value="0"},
+                new SelectListItem {Text="Female", Value="1"}
             };
+
+            ViewBag.AllBranches = new List<SelectListItem>()
+            {
+                new SelectListItem {Text="IT", Value="0"},
+                new SelectListItem {Text="BE", Value="1"},
+                new SelectListItem {Text="CE", Value="2"},
+                new SelectListItem {Text="EE", Value="3"}
+            };
+
             return View();
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(Student s, IFormFile? avatar)
+        public IActionResult Create(Student s)
         {
-            if (avatar is not null && avatar.Length > 0)
+            if (ModelState.IsValid)
             {
-                var permitted = _config.GetSection("FileUpload:PermittedExtensions").Get<string[]>() ?? Array.Empty<string>();
-                var sizeLimit = _config.GetValue<long>("FileUpload:SizeLimitBytes", 2 * 1024 * 1024);
-                var ext = Path.GetExtension(avatar.FileName).ToLowerInvariant();
-
-                if (!permitted.Contains(ext))
-                    ModelState.AddModelError("Avatar", $"Chỉ cho phép: {string.Join(", ", permitted)}");
-
-                if (avatar.Length > sizeLimit)
-                    ModelState.AddModelError("Avatar", $"Kích thước tối đa {sizeLimit / (1024 * 1024)}MB");
-
-                if (!ModelState.IsValid)
-                    return View(s);
-
-                var fileName = $"{Guid.NewGuid():N}{ext}";
-                var targetFolder = _config.GetValue<string>("FileUpload:TargetFolder") ?? "images/students";
-                var saveRoot = Path.Combine(_env.WebRootPath, targetFolder);
-                Directory.CreateDirectory(saveRoot);
-
-                var fullPath = Path.Combine(saveRoot, fileName);
-                using (var stream = System.IO.File.Create(fullPath))
-                {
-                    await avatar.CopyToAsync(stream);
-                }
-
-                s.AvatarPath = $"/{targetFolder}/{fileName}";
+                s.Id = listStudents.Last().Id + 1;
+                listStudents.Add(s);
+                return RedirectToAction("Index");
             }
 
-            if (string.IsNullOrEmpty(s.AvatarPath))
-                s.AvatarPath = "/images/students/anh-avatar-mac-dinh.webp";
+            ViewBag.AllGenders = new List<SelectListItem>()
+            {
+                new SelectListItem {Text="Male", Value="0"},
+                new SelectListItem {Text="Female", Value="1"}
+            };
 
-            s.Id = (listStudents.Any() ? listStudents.Last().Id : 100) + 1;
-            listStudents.Add(s);
-            return View("Index", listStudents);
+            ViewBag.AllBranches = new List<SelectListItem>()
+            {
+                new SelectListItem {Text="IT", Value="0"},
+                new SelectListItem {Text="BE", Value="1"},
+                new SelectListItem {Text="CE", Value="2"},
+                new SelectListItem {Text="EE", Value="3"}
+            };
+
+            return View();
         }
     }
 }
